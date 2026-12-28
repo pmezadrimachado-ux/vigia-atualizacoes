@@ -1,0 +1,19 @@
+name: Publicar versao
+on:
+  push:
+    branches: [main]
+    paths: [ultima.json]
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Criar a versao com os dois arquivos assinados
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(python3 -c "import json; print(json.loads(json.load(open('ultima.json'))['anuncio'])['versao'])")
+          echo "$V" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'
+          gh release create "v$V" ultima.json "programa-$V.zip" --title "Vigia $V" --notes "Atualização automática do Vigia. Não precisa baixar nada por aqui." --latest
